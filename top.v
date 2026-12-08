@@ -58,6 +58,17 @@ stopwatch stopwatch_inst (
 
 //Timer Module Instance
 //Use "clk_1Hz" as clock signal to stopwatch and timer modules
+timer timer_inst (
+    .clk(clk_1Hz),
+    .rst(btnC),
+    .en(run & mode),
+    .load(load),
+    .load_value(load_value),
+    .state(led[15:10])
+);
 
+
+assign led[9] = 1'b0;
+assign led[2:0] = 3'b000;
 
 endmodule
