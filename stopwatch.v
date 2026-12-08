@@ -3,19 +3,31 @@ module stopwatch(
     input clk,
     input rst,
     input en,
-    output reg [5:0] state     //6-bits to represent the highest number 59
+    output [5:0] state     //6-bits to represent the highest number 59
 );
 
-    initial state = 6'd0;
+    wire [5:0] incremented;
+    reg [5:0] next_state;
 
-    always @(posedge clk or posedge rst) begin
-        if (rst) begin
-            state <= 6'd0;
-        end else if (en) begin
-            if (state == 6'd59)
-                state <= 6'd0;
-            else
-                state <= state + 6'd1;
-        end
+    six_bit_adder incrementer(
+        .a(state), 
+        .b(6'b000001), 
+        .sum(incremented)
+    );
+
+    always @* begin
+        if (!en)
+            next_state = state;
+        else if (state == 6'd59)
+            next_state = 6'd0;
+        else
+            next_state = incremented;
     end
+
+    dff state_bits[5:0](
+        .d(next_state), 
+        .clk(clk), 
+        .rst(rst), 
+        .q(state)
+    );
 endmodule
