@@ -5,9 +5,20 @@ module timer(
     input en,               //Enables or Disables clock
     input load,             //If load=1, load the counter with "load_value"
     input [5:0] load_value, //Value to load into counter register. Counter will then start counting from this value
-    output [5:0] state     //6-bits to represent the highest number 59
+    output reg [5:0] state  //6-bits to represent the highest number 59
 );
 
+    initial state = 6'd0;
 
+    always @(posedge clk or posedge rst) begin
+        if (rst) begin
+            state <= 6'd0;
+        end else if (load) begin
+            state <= load_value;
+        end else if (en) begin
+            if (state != 6'd0)
+                state <= state - 6'd1;
+        end
+    end
 
 endmodule
